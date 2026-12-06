@@ -1511,31 +1511,45 @@ def build_puppy_scene(c: Canvas) -> None:
     # Soft warm tan cheek glow & gentle lower jaw depth
     c.draw_ellipse(cx, 1288.0, 310.0, 72.0, tan_shadow, alpha=0.22, radial_soft=True)
 
-    # Black cap across top of head (clipped cleanly inside head_poly, with soft plush fur border)
-    head_cap_ctrl = [
-        (468.0, 380.0),
-        (1580.0, 380.0),
-        (1560.0, 882.0),
-        (1408.0, 840.0),
-        (1254.0, 816.0),
-        (1118.0, 854.0),
-        (1024.0, 932.0),
-        (930.0, 854.0),
-        (794.0, 816.0),
-        (640.0, 840.0),
-        (488.0, 882.0),
+    # Black-and-tan German Shepherd cap on top of head (clipped cleanly inside head_poly):
+    # - Black center panel on top of head framing both tan eyebrow spots
+    # - Rich tan on both sides of the cap sweeping smoothly down toward the cheeks
+    # - ONE smooth, continuous rounded bowl arc along the front edge (no spike, points, or zigzag)
+    cap_rx = 298.0
+    cap_ry = 112.0
+    cap_arc_y = 716.0
+    cap_right_side = cubic_bezier(
+        (cx + 258.0, 400.0),
+        (cx + 278.0, 500.0),
+        (cx + cap_rx, 610.0),
+        (cx + cap_rx, cap_arc_y),
+        steps=20,
+    )
+    cap_front_arc = [
+        (
+            cx + cap_rx * math.cos(math.pi * i / 48.0),
+            cap_arc_y + cap_ry * math.sin(math.pi * i / 48.0),
+        )
+        for i in range(1, 49)
     ]
-    head_cap_poly = catmull_rom(head_cap_ctrl, samples_per_seg=10, closed=True)
+    cap_left_side = cubic_bezier(
+        (cx - cap_rx, cap_arc_y),
+        (cx - cap_rx, 610.0),
+        (cx - 278.0, 500.0),
+        (cx - 258.0, 400.0),
+        steps=20,
+    )
+    head_cap_poly = [(cx, 385.0)] + cap_right_side + cap_front_arc + cap_left_side[1:]
     c.draw_polygon_clipped(
         head_cap_poly,
         head_poly,
         gsd_black,
-        feather=24.0,
+        feather=34.0,
         clip_feather=2.5,
-        vgrad=(444.0, gsd_black_top, 940.0, gsd_black_deep),
+        vgrad=(444.0, gsd_black_top, 860.0, gsd_black_deep),
     )
-    # Soft silky sheen on black crown forehead
-    c.draw_ellipse(cx, 595.0, 290.0, 118.0, gsd_black_sheen, alpha=0.28, radial_soft=True)
+    # Soft silky sheen on the black center panel
+    c.draw_ellipse(cx, 580.0, 185.0, 102.0, gsd_black_sheen, alpha=0.28, radial_soft=True)
 
     # ------------------------------------------------------------------
     # 9. Long floppy ears in plush black on both sides of head
